@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Email Alert Settings | AI Fraud Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .settings-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input[type="email"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .toggle-row label {
+            margin-bottom: 0;
+        }
+
+        .help-text {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .save-btn {
+            background: #2563eb;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .save-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📧 Email Alert Settings</h1>
+        <p>Configure automated fraud notification preferences.</p>
+    </div>
+
+    <div class="settings-card">
+
+        {% if message %}
+        <div class="message">
+            {{ message }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/email-settings">
+
+            <div class="form-group">
+                <label>Email Notifications</label>
+
+                <div class="toggle-row">
+                    <input
+                        type="checkbox"
+                        name="email_enabled"
+                        value="true"
+                        id="email_enabled"
+                        {% if settings.email_enabled %}checked{% endif %}
+                    >
+
+                    <label for="email_enabled">
+                        Enable fraud email alerts
+                    </label>
+                </div>
+
+                <p class="help-text">
+                    Receive email notifications when fraud is detected.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="receiver_email">
+                    Receiver Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="receiver_email"
+                    name="receiver_email"
+                    placeholder="Enter receiver email"
+                    value="{{ settings.receiver_email }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="threshold">
+                    Fraud Probability Threshold (%)
+                </label>
+
+                <input
+                    type="number"
+                    id="threshold"
+                    name="threshold"
+                    min="0"
+                    max="100"
+                    value="{{ settings.threshold }}"
+                    required
+                >
+
+                <p class="help-text">
+                    Email alerts will be triggered when fraud probability
+                    reaches this threshold.
+                </p>
+            </div>
+
+            <button type="submit" class="save-btn">
+                💾 Save Settings
+            </button>
+
+        </form>
+
+        <a href="/" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

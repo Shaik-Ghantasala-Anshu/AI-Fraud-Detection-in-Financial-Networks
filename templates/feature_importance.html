@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Feature Importance | AI Fraud Detection</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .chart-container {
+            height: 450px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📊 ML Feature Importance</h1>
+        <p>AI Fraud Detection in Financial Networks</p>
+        <p>Understand which transaction features influence the Random Forest model.</p>
+    </div>
+
+    <div class="card">
+        <h2>Feature Importance Chart</h2>
+        <p style="margin: 10px 0 20px;">
+            Higher importance indicates greater contribution to the model's predictions overall.
+        </p>
+
+        <div class="chart-container">
+            <canvas id="importanceChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Feature Importance Details</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Feature</th>
+                    <th>Importance Score</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in importance_data %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.Feature }}</td>
+                    <td>{{ "%.6f"|format(item.Importance) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+
+const featureNames = JSON.parse('{{ importance_data | map(attribute="Feature") | list | tojson | safe }}');
+const importanceScores = JSON.parse('{{ importance_data | map(attribute="Importance") | list | tojson | safe }}');
+
+const ctx = document.getElementById("importanceChart");
+
+new Chart(ctx, {
+    type: "bar",
+
+    data: {
+        labels: featureNames,
+
+        datasets: [{
+            label: "Importance Score",
+            data: importanceScores,
+            backgroundColor: "rgba(37, 99, 235, 0.75)",
+            borderColor: "rgba(37, 99, 235, 1)",
+            borderWidth: 1
+        }]
+    },
+
+    options: {
+        indexAxis: "y",
+
+        responsive: true,
+        maintainAspectRatio: false,
+
+        scales: {
+            x: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: "Importance Score"
+                }
+            }
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>

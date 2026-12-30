@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fraud Case Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            width: 35%;
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .notes {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🛡️ Fraud Case Details</h1>
+
+    <p class="subtitle">
+        AI Fraud Detection in Financial Networks
+    </p>
+
+    <table>
+
+        <tr>
+            <th>Prediction ID</th>
+            <td>{{ case.get("prediction_id", "N/A") }}</td>
+        </tr>
+
+        <tr>
+            <th>Date and Time</th>
+            <td>{{ case.get("date_time", "N/A") }}</td>
+        </tr>
+
+        <tr>
+            <th>Transaction Type</th>
+            <td>{{ case.get("transaction_type", "N/A") }}</td>
+        </tr>
+
+        <tr>
+            <th>Transaction Amount</th>
+            <td>₹{{ case.get("amount", "N/A") }}</td>
+        </tr>
+
+        <tr>
+            <th>Risk Level</th>
+            <td>{{ case.get("risk_level", "N/A") }}</td>
+        </tr>
+
+        <tr>
+            <th>Fraud Probability</th>
+            <td>{{ case.get("fraud_probability", "N/A") }}%</td>
+        </tr>
+
+        <tr>
+            <th>Case Status</th>
+            <td>{{ case.get("case_status", "Pending") }}</td>
+        </tr>
+
+        <tr>
+            <th>Investigation Notes</th>
+            <td class="notes">
+                {{ case.get("investigation_notes", "No notes available.") }}
+            </td>
+        </tr>
+
+    </table>
+
+    <a href="{{ url_for('fraud_cases') }}" class="back-button">
+        ← Back to Fraud Case Management
+    </a>
+
+</div>
+
+</body>
+</html>

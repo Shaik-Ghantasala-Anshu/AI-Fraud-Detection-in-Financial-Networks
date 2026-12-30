@@ -1,0 +1,814 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fraud Case Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        h1 {
+            color: #38bdf8;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        /* FRAUD CASE SUMMARY CARDS */
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #0f172a;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            color: #94a3b8;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .summary-card h2 {
+            font-size: 32px;
+        }
+
+        .total {
+            color: #38bdf8;
+        }
+
+        .pending {
+            color: #f59e0b;
+        }
+
+        .review {
+            color: #60a5fa;
+        }
+
+        .resolved {
+            color: #22c55e;
+        }
+
+        /* TABLE */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 14px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+
+        th {
+            background: #0f172a;
+            color: #38bdf8;
+        }
+
+        td {
+            color: #cbd5e1;
+        }
+
+        select, textarea {
+            background: #0f172a;
+            color: white;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 8px;
+        }
+
+        textarea {
+            width: 180px;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin-top: 5px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 18px;
+            background: #0284c7;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-button:hover {
+            background: #0369a1;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🛡️ Fraud Case Management</h1>
+
+    <p class="description">
+        AI Fraud Detection in Financial Networks
+    </p>
+
+    
+<!-- FRAUD CASE SUMMARY CARDS -->
+
+<div class="summary-cards">
+
+    <div class="summary-card">
+        <h3>📊 Total Fraud Cases</h3>
+        <h2 class="total">{{ total_cases }}</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>⏳ Pending Cases</h3>
+        <h2 class="pending">{{ pending_cases }}</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>🔍 Under Review Cases</h3>
+        <h2 class="review">{{ under_review_cases }}</h2>
+    </div>
+
+    <div class="summary-card">
+        <h3>✅ Resolved Cases</h3>
+        <h2 class="resolved">{{ resolved_cases }}</h2>
+    </div>
+
+    <!-- TOTAL FRAUD AMOUNT CARD -->
+
+    <div class="summary-card">
+        <h3>💰 Total Fraud Amount</h3>
+        <h2 class="total">
+            ₹{{ "{:,.2f}".format(total_fraud_amount) }}
+        </h2>
+    </div>
+
+</div>
+
+<!-- FRAUD CASE STATUS DISTRIBUTION CHART -->
+
+    <!-- FRAUD CASE STATUS DISTRIBUTION CHART -->
+
+<div style="
+    background:#0f172a;
+    padding:25px;
+    margin-bottom:30px;
+    border-radius:12px;
+    border:1px solid #334155;
+">
+
+    <h2 style="
+        color:#38bdf8;
+        text-align:center;
+        margin-bottom:20px;
+    ">
+        📊 Fraud Case Status Distribution
+    </h2>
+
+    <div id="fraudCaseChart"
+         style="width:100%; max-width:600px; height:400px; margin:auto;">
+    </div>
+
+</div>
+
+<!-- FRAUD RISK SUMMARY CARDS -->
+
+
+<!-- FRAUD RISK SUMMARY CARDS WITH PERCENTAGES -->
+
+<div class="summary-cards">
+
+    <!-- HIGH RISK -->
+
+    <div class="summary-card">
+        <h3>🔴 High Risk Cases</h3>
+
+        <h2 style="color: #ef4444;">
+            {{ high_risk_cases }}
+        </h2>
+
+        <p style="color: #fca5a5; margin-top: 10px; font-size: 18px;">
+            {{ "%.2f"|format(high_risk_percentage) }}%
+        </p>
+
+        <p style="color: #94a3b8; margin-top: 8px;">
+            Percentage of total fraud cases
+        </p>
+    </div>
+
+    <!-- MEDIUM RISK -->
+
+    <div class="summary-card">
+        <h3>🟠 Medium Risk Cases</h3>
+
+        <h2 style="color: #f59e0b;">
+            {{ medium_risk_cases }}
+        </h2>
+
+        <p style="color: #fcd34d; margin-top: 10px; font-size: 18px;">
+            {{ "%.2f"|format(medium_risk_percentage) }}%
+        </p>
+
+        <p style="color: #94a3b8; margin-top: 8px;">
+            Percentage of total fraud cases
+        </p>
+    </div>
+
+    <!-- LOW RISK -->
+
+    <div class="summary-card">
+        <h3>🟢 Low Risk Cases</h3>
+
+        <h2 style="color: #22c55e;">
+            {{ low_risk_cases }}
+        </h2>
+
+        <p style="color: #86efac; margin-top: 10px; font-size: 18px;">
+            {{ "%.2f"|format(low_risk_percentage) }}%
+        </p>
+
+        <p style="color: #94a3b8; margin-top: 8px;">
+            Percentage of total fraud cases
+        </p>
+    </div>
+
+</div>
+
+
+<!-- TRANSACTION TYPE FRAUD AMOUNT CHART -->
+
+<div style="
+    background:#0f172a;
+    padding:25px;
+    margin-bottom:30px;
+    border-radius:12px;
+    border:1px solid #334155;
+">
+
+    <h2 style="
+        color:#38bdf8;
+        text-align:center;
+        margin-bottom:20px;
+    ">
+        💰 Fraud Amount by Transaction Type
+    </h2>
+
+    <div id="transactionAmountChart"
+         style="
+            width:100%;
+            max-width:800px;
+            height:450px;
+            margin:auto;
+         ">
+    </div>
+
+</div>
+
+<!-- RISK LEVEL DISTRIBUTION CHART -->
+
+<div style="
+    background:#0f172a;
+    padding:25px;
+    margin-bottom:30px;
+    border-radius:12px;
+    border:1px solid #334155;
+">
+
+    <h2 style="
+        color:#38bdf8;
+        text-align:center;
+        margin-bottom:20px;
+    ">
+        🛡️ Fraud Risk Level Distribution
+    </h2>
+
+    <div id="riskLevelChart"
+         style="
+            width:100%;
+            max-width:600px;
+            height:400px;
+            margin:auto;
+         ">
+    </div>
+
+</div>
+
+<!-- MONTHLY FRAUD TRENDS CHART -->
+
+<div style="
+    background:#0f172a;
+    padding:25px;
+    margin-bottom:30px;
+    border-radius:12px;
+    border:1px solid #334155;
+">
+
+    <h2 style="
+        color:#38bdf8;
+        text-align:center;
+        margin-bottom:20px;
+    ">
+        📈 Monthly Fraud Trends Analysis
+    </h2>
+
+    <div id="monthlyFraudChart"
+         style="
+            width:100%;
+            max-width:900px;
+            height:450px;
+            margin:auto;
+         ">
+    </div>
+
+</div>
+
+    <!-- FRAUD CASE TABLE -->
+
+    <div class="table-container">
+      
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Prediction ID</th>
+                    <th>Transaction Type</th>
+                    <th>Amount</th>
+                    <th>Risk Level</th>
+                    <th>Case Status</th>
+                    <th>Investigation Notes</th>
+                    <th>Case Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% if cases %}
+
+                    {% for prediction_id, case in cases.items() %}
+
+                    <tr>
+                        <td>{{ prediction_id }}</td>
+
+                        <td>
+                            {{ case.get("transaction_type", "N/A") }}
+                        </td>
+
+                        <td>
+                            ₹{{ case.get("amount", "N/A") }}
+                        </td>
+
+                        <td>
+                            {{ case.get("risk_level", "N/A") }}
+                        </td>
+
+                        <!-- CASE STATUS -->
+
+                        <td>
+                            {% set status = case.get("case_status", "Pending") %}
+
+                            <form action="{{ url_for('update_fraud_case', prediction_id=prediction_id) }}"
+                                  method="POST">
+
+                                <select name="case_status"
+                                        onchange="this.form.submit()">
+
+                                    <option value="Pending"
+                                        {% if status == "Pending" %}selected{% endif %}>
+                                        Pending
+                                    </option>
+
+                                    <option value="Under Review"
+                                        {% if status == "Under Review" %}selected{% endif %}>
+                                        Under Review
+                                    </option>
+
+                                    <option value="Resolved"
+                                        {% if status == "Resolved" %}selected{% endif %}>
+                                        Resolved
+                                    </option>
+
+                                </select>
+
+                            </form>
+                        </td>
+
+                        <!-- INVESTIGATION NOTES -->
+
+                        <td>
+                            <form action="{{ url_for('update_fraud_notes', prediction_id=prediction_id) }}"
+                                  method="POST">
+
+                                <textarea
+                                    name="investigation_notes"
+                                    rows="3"
+                                    placeholder="Enter investigation notes...">{{ case.get("investigation_notes", "") }}</textarea>
+
+                                <br>
+
+                                <button type="submit">
+                                    Save Notes
+                                </button>
+
+                            </form>
+                        </td>
+
+                        <!-- CASE DETAILS -->
+
+                        <td>
+                            <a href="{{ url_for('fraud_case_details', prediction_id=prediction_id) }}"
+                               style="display:inline-block;
+                                      padding:8px 12px;
+                                      background:#2563eb;
+                                      color:white;
+                                      text-decoration:none;
+                                      border-radius:5px;">
+                                View Details
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            No fraud cases available yet.
+                        </td>
+                    </tr>
+
+                {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="/" class="back-button">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+    const caseStatusData = [{
+        values: [
+            {{ pending_cases }},
+            {{ under_review_cases }},
+            {{ resolved_cases }}
+        ],
+
+        labels: ["Pending", "Under Review", "Resolved"],
+
+        type: "pie",
+        hole: 0.45,
+
+        marker: {
+            colors: ["#f59e0b", "#60a5fa", "#22c55e"]
+        },
+
+        textinfo: "label+value+percent",
+
+        textfont: {
+            color: "white"
+        },
+
+        hovertemplate:
+            "<b>%{label}</b><br>" +
+            "Cases: %{value}<br>" +
+            "Share: %{percent}" +
+            "<extra></extra>"
+    }];
+
+    const caseStatusLayout = {
+        paper_bgcolor: "#0f172a",
+        plot_bgcolor: "#0f172a",
+
+        font: {
+            color: "white"
+        },
+
+        margin: {
+            t: 20,
+            b: 50,
+            l: 20,
+            r: 20
+        },
+
+        showlegend: true,
+
+        legend: {
+            orientation: "h",
+            x: 0.5,
+            xanchor: "center",
+            y: -0.1
+        }
+    };
+
+    Plotly.newPlot(
+        "fraudCaseChart",
+        caseStatusData,
+        caseStatusLayout,
+        {
+            responsive: true,
+            displayModeBar: false
+        }
+    );
+</script>
+
+<script>
+    const transactionTypeData = [{
+        x: {{ transaction_types | tojson }},
+        y: {{ transaction_amount_values | tojson }},
+
+        type: "bar",
+
+        marker: {
+            color: "#38bdf8"
+        },
+
+        text: {{ transaction_amount_values | tojson }},
+
+        textposition: "outside",
+
+        hovertemplate:
+            "<b>%{x}</b><br>" +
+            "Fraud Amount: ₹%{y:,.2f}" +
+            "<extra></extra>"
+    }];
+
+    const transactionTypeLayout = {
+        paper_bgcolor: "#0f172a",
+        plot_bgcolor: "#0f172a",
+
+        font: {
+            color: "white"
+        },
+
+        xaxis: {
+            title: "Transaction Type"
+        },
+
+        yaxis: {
+            title: "Fraud Amount (₹)",
+            tickformat: ",.2f"
+        },
+
+        margin: {
+            t: 30,
+            b: 80,
+            l: 80,
+            r: 30
+        }
+    };
+
+    Plotly.newPlot(
+        "transactionAmountChart",
+        transactionTypeData,
+        transactionTypeLayout,
+        {
+            responsive: true,
+            displayModeBar: false
+        }
+    );
+</script>
+
+<script>
+    const riskLevelData = [{
+        values: {{ risk_level_values | tojson }},
+        labels: {{ risk_level_labels | tojson }},
+
+        type: "pie",
+        hole: 0.4,
+
+        marker: {
+            colors: ["#ef4444", "#f59e0b", "#22c55e"]
+        },
+
+        textinfo: "label+value+percent",
+
+        textfont: {
+            color: "white"
+        },
+
+        hovertemplate:
+            "<b>%{label} Risk</b><br>" +
+            "Cases: %{value}<br>" +
+            "Share: %{percent}" +
+            "<extra></extra>"
+    }];
+
+    const riskLevelLayout = {
+        paper_bgcolor: "#0f172a",
+        plot_bgcolor: "#0f172a",
+
+        font: {
+            color: "white"
+        },
+
+        margin: {
+            t: 20,
+            b: 20,
+            l: 20,
+            r: 20
+        },
+
+        showlegend: true
+    };
+
+    Plotly.newPlot(
+        "riskLevelChart",
+        riskLevelData,
+        riskLevelLayout,
+        {
+            responsive: true,
+            displayModeBar: false
+        }
+    );
+</script>
+
+<script>
+    const monthlyFraudAmountData = {
+        x: {{ monthly_labels | tojson }},
+        y: {{ monthly_fraud_amounts | tojson }},
+
+        type: "scatter",
+        mode: "lines+markers+text",
+
+        name: "Fraud Amount",
+
+        line: {
+            color: "#38bdf8",
+            width: 3
+        },
+
+        marker: {
+            color: "#38bdf8",
+            size: 10
+        },
+
+        text: {{ monthly_fraud_amounts | tojson }},
+        textposition: "top center",
+
+        hovertemplate:
+            "<b>%{x}</b><br>" +
+            "Fraud Amount: ₹%{y:,.2f}" +
+            "<extra></extra>"
+    };
+
+    const monthlyFraudCountData = {
+        x: {{ monthly_labels | tojson }},
+        y: {{ monthly_fraud_counts | tojson }},
+
+        type: "scatter",
+        mode: "lines+markers",
+
+        name: "Fraud Case Count",
+
+        yaxis: "y2",
+
+        line: {
+            color: "#f59e0b",
+            width: 3
+        },
+
+        marker: {
+            size: 8
+        },
+
+        hovertemplate:
+            "<b>%{x}</b><br>" +
+            "Fraud Cases: %{y}" +
+            "<extra></extra>"
+    };
+
+    const monthlyFraudLayout = {
+        paper_bgcolor: "#0f172a",
+        plot_bgcolor: "#0f172a",
+
+        font: {
+            color: "white"
+        },
+
+        xaxis: {
+            title: "Month"
+        },
+
+        yaxis: {
+            title: "Fraud Amount (₹)",
+            tickformat: ",.2f"
+        },
+
+        yaxis2: {
+            title: "Fraud Case Count",
+            overlaying: "y",
+            side: "right",
+            showgrid: false
+        },
+
+        legend: {
+            orientation: "h",
+            x: 0.5,
+            xanchor: "center",
+            y: -0.2
+        },
+
+        margin: {
+            t: 30,
+            b: 80,
+            l: 80,
+            r: 80
+        }
+    };
+
+    Plotly.newPlot(
+        "monthlyFraudChart",
+        [
+            monthlyFraudAmountData,
+            monthlyFraudCountData
+        ],
+        monthlyFraudLayout,
+        {
+            responsive: true,
+            displayModeBar: false
+        }
+    );
+</script>
+
+</body>
+</html>

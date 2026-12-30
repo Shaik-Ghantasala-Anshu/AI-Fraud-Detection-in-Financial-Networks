@@ -1,0 +1,31 @@
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+.python-version
+
+# Private email settings and logs
+email_settings.json
+email_alert_logs.csv
+email_config.py
+
+# Private/generated records
+prediction_history.csv
+notifications_read.json
+report_hashes.json
+
+# Generated dataset files
+dataset/PS_*.csv
+dataset/processed_sample.csv
+dataset/training_sample.csv
+dataset/prediction_history.csv
+dataset/fraud_cases.json
+dataset/analytics_summary.json
+dataset/model_evaluation.json
+dataset/shap_explanations.json
+dataset/report_hashes.json
+
+# Local IDE files
+.vscode/

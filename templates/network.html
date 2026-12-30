@@ -1,0 +1,858 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Fraud Detection - Financial Network</title>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .stat-card h3 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .fraud-stat {
+            color: #ef4444;
+        }
+
+        .normal-stat {
+            color: #38bdf8;
+        }
+
+        .suspicious-stat {
+            color: #c084fc;
+        }
+
+        .network-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        #network {
+            width: 100%;
+            height: 650px;
+            background: #0b1220;
+            border-radius: 10px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #e2e8f0;
+        }
+
+        .legend-circle {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .fraud-circle {
+            background: #ef4444;
+        }
+
+        .normal-circle {
+            background: #38bdf8;
+        }
+
+        .suspicious-circle {
+            background: #a855f7;
+            box-shadow: 0 0 10px #a855f7;
+        }
+
+        .legend-line {
+            width: 30px;
+            height: 3px;
+        }
+
+        .fraud-line {
+            background: #ef4444;
+        }
+
+        .normal-line {
+            background: #38bdf8;
+        }
+
+        .tooltip {
+            position: absolute;
+            display: none;
+            background: #111827;
+            border: 1px solid #a855f7;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            pointer-events: none;
+            font-size: 13px;
+            line-height: 1.7;
+            z-index: 100;
+        }
+
+        /* SELECTED ACCOUNT PANEL */
+
+        #account-details {
+            display: none;
+            background: #1e293b;
+            border: 1px solid #a855f7;
+            border-radius: 15px;
+            padding: 22px;
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        #account-details h2 {
+            color: #c084fc;
+            margin-bottom: 15px;
+        }
+
+        .account-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+
+        .info-box h4 {
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .info-box p {
+            color: #c084fc;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .transaction-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            min-width: 600px;
+        }
+
+        .transaction-table th {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .transaction-table td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            overflow-wrap: anywhere;
+        }
+
+        .fraud-row {
+            color: #f87171;
+        }
+
+        .normal-row {
+            color: #38bdf8;
+        }
+
+        .clear-button {
+            background: #7e22ce;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .clear-button:hover {
+            background: #9333ea;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 12px 25px;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background: #0284c7;
+            color: white;
+        }
+
+        @media (max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .account-info {
+                grid-template-columns: 1fr;
+            }
+
+            #network {
+                height: 500px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 10px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🛡️ AI Fraud Detection - Financial Network</h1>
+
+    <p class="description">
+        Interactive visualization of financial transactions between accounts.
+        Click a purple suspicious account to view its connected transactions
+        and account details.
+    </p>
+
+    <!-- NETWORK STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Accounts</h3>
+            <p>{{ total_accounts }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Transactions</h3>
+            <p>{{ total_transactions }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Fraud Transactions</h3>
+            <p class="fraud-stat">{{ fraud_transactions }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Normal Transactions</h3>
+            <p class="normal-stat">{{ normal_transactions }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Suspicious Accounts</h3>
+            <p class="suspicious-stat">{{ suspicious_accounts }}</p>
+        </div>
+
+    </div>
+
+    <!-- LEGEND -->
+
+    <div class="legend">
+
+        <div class="legend-item">
+            <div class="legend-circle suspicious-circle"></div>
+            <span>Suspicious account (1+ fraud connection)</span>
+        </div>
+
+        <div class="legend-item">
+            <div class="legend-circle fraud-circle"></div>
+            <span>Account involved in fraud</span>
+        </div>
+
+        <div class="legend-item">
+            <div class="legend-circle normal-circle"></div>
+            <span>Normal account</span>
+        </div>
+
+        <div class="legend-item">
+            <div class="legend-line fraud-line"></div>
+            <span>Fraudulent transaction</span>
+        </div>
+
+        <div class="legend-item">
+            <div class="legend-line normal-line"></div>
+            <span>Normal transaction</span>
+        </div>
+
+    </div>
+
+    <!-- NETWORK GRAPH -->
+
+    <div class="network-card">
+        <svg id="network"></svg>
+    </div>
+
+    <!-- SELECTED ACCOUNT DETAILS -->
+
+    <div id="account-details">
+
+        <h2>🔎 Selected Suspicious Account</h2>
+
+        <div class="account-info">
+
+            <div class="info-box">
+                <h4>Account ID</h4>
+                <p id="selected-account-id">-</p>
+            </div>
+
+            <div class="info-box">
+                <h4>Account Status</h4>
+                <p id="selected-account-status">-</p>
+            </div>
+
+            <div class="info-box">
+                <h4>Fraud Connections</h4>
+                <p id="selected-fraud-count">-</p>
+            </div>
+
+        </div>
+
+        <h3 style="color:#38bdf8; margin-bottom:12px;">
+            Connected Transactions
+        </h3>
+
+        <div class="transaction-table-wrapper">
+
+            <table class="transaction-table">
+
+                <thead>
+                    <tr>
+                        <th>Sender</th>
+                        <th>Receiver</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="transaction-table-body"></tbody>
+
+            </table>
+
+        </div>
+
+        <button class="clear-button" onclick="clearAccountSelection()">
+            Clear Selection
+        </button>
+
+    </div>
+
+    <a href="/" class="back-button">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<div id="network-data" data-network='{{ network_data | tojson }}'></div>
+
+<script>
+
+    const networkData = JSON.parse(
+        document.getElementById("network-data").dataset.network
+    );
+
+    const svg = d3.select("#network");
+
+    const tooltip = d3.select("#tooltip");
+
+    const width = document.getElementById("network").clientWidth;
+
+    const height = 650;
+
+    svg.attr("viewBox", `0 0 ${width} ${height}`);
+
+    // Glow effect
+
+    const defs = svg.append("defs");
+
+    const filter = defs.append("filter")
+        .attr("id", "suspicious-glow");
+
+    filter.append("feGaussianBlur")
+        .attr("stdDeviation", "4")
+        .attr("result", "coloredBlur");
+
+    const merge = filter.append("feMerge");
+
+    merge.append("feMergeNode")
+        .attr("in", "coloredBlur");
+
+    merge.append("feMergeNode")
+        .attr("in", "SourceGraphic");
+
+    const graphGroup = svg.append("g");
+
+    // Zoom and pan
+
+    svg.call(
+        d3.zoom()
+            .scaleExtent([0.2, 5])
+            .on("zoom", function(event) {
+                graphGroup.attr("transform", event.transform);
+            })
+    );
+
+    // Force simulation
+
+    const simulation = d3.forceSimulation(networkData.nodes)
+
+        .force(
+            "link",
+            d3.forceLink(networkData.edges)
+                .id(d => d.id)
+                .distance(80)
+        )
+
+        .force(
+            "charge",
+            d3.forceManyBody().strength(-150)
+        )
+
+        .force(
+            "center",
+            d3.forceCenter(width / 2, height / 2)
+        )
+
+        .force(
+            "collision",
+            d3.forceCollide().radius(22)
+        );
+
+    // Draw transaction edges
+
+    const links = graphGroup
+
+        .append("g")
+
+        .selectAll("line")
+
+        .data(networkData.edges)
+
+        .enter()
+
+        .append("line")
+
+        .attr("stroke", d => d.color)
+
+        .attr("stroke-width", d => d.fraud ? 2.5 : 1.2)
+
+        .attr("stroke-opacity", 0.75)
+
+        .on("mouseover", function(event, d) {
+
+            tooltip
+                .style("display", "block")
+                .html(
+
+                    "<b>Transaction Details</b><br>" +
+
+                    "Amount: ₹" +
+                    d.amount.toLocaleString("en-IN") +
+                    "<br>" +
+
+                    "Status: " +
+                    (d.fraud ? "FRAUD" : "NORMAL") +
+                    "<br>" +
+
+                    "Sender: " + d.source.id +
+                    "<br>" +
+
+                    "Receiver: " + d.target.id
+
+                );
+        })
+
+        .on("mousemove", function(event) {
+
+            tooltip
+                .style("left", (event.pageX + 15) + "px")
+                .style("top", (event.pageY + 15) + "px");
+
+        })
+
+        .on("mouseout", function() {
+
+            tooltip.style("display", "none");
+
+        });
+
+    // Draw account nodes
+
+    const nodes = graphGroup
+
+        .append("g")
+
+        .selectAll("circle")
+
+        .data(networkData.nodes)
+
+        .enter()
+
+        .append("circle")
+
+        .attr("r", d => d.suspicious ? 12 : (d.fraud ? 9 : 6))
+
+        .attr("fill", d =>
+            d.suspicious
+                ? "#a855f7"
+                : (d.fraud ? "#ef4444" : "#38bdf8")
+        )
+
+        .attr("filter", d =>
+            d.suspicious
+                ? "url(#suspicious-glow)"
+                : null
+        )
+
+        .attr("stroke", d =>
+            d.suspicious ? "#e9d5ff" : "#ffffff"
+        )
+
+        .attr("stroke-width", d =>
+            d.suspicious ? 2 : 0.5
+        )
+
+        .style("cursor", "pointer")
+
+        .call(
+
+            d3.drag()
+
+                .on("start", function(event, d) {
+
+                    if (!event.active) {
+                        simulation.alphaTarget(0.3).restart();
+                    }
+
+                    d.fx = d.x;
+                    d.fy = d.y;
+
+                })
+
+                .on("drag", function(event, d) {
+
+                    d.fx = event.x;
+                    d.fy = event.y;
+
+                })
+
+                .on("end", function(event, d) {
+
+                    if (!event.active) {
+                        simulation.alphaTarget(0);
+                    }
+
+                    d.fx = null;
+                    d.fy = null;
+
+                })
+
+        )
+
+        // CLICK ACCOUNT TO DISPLAY DETAILS
+
+        .on("click", function(event, d) {
+
+            if (event.defaultPrevented) return;
+
+            if (!d.suspicious) {
+                return;
+            }
+
+            showAccountDetails(d);
+
+        })
+
+        // Account tooltip
+
+        .on("mouseover", function(event, d) {
+
+            let accountStatus;
+
+            if (d.suspicious) {
+                accountStatus = "SUSPICIOUS ACCOUNT";
+            } else if (d.fraud) {
+                accountStatus = "Account involved in fraud";
+            } else {
+                accountStatus = "Normal Account";
+            }
+
+            tooltip
+                .style("display", "block")
+                .html(
+
+                    "<b>Account Details</b><br>" +
+
+                    "Account ID: " + d.id +
+                    "<br>" +
+
+                    "Status: " + accountStatus +
+                    "<br>" +
+
+                    "Fraud Connections: " + d.fraud_count +
+                    "<br>" +
+
+                    "Suspicious: " +
+                    (d.suspicious ? "YES" : "NO") +
+                    "<br>" +
+
+                    (d.suspicious
+                        ? "<b>Click to view transactions</b>"
+                        : "")
+
+                );
+
+        })
+
+        .on("mousemove", function(event) {
+
+            tooltip
+                .style("left", (event.pageX + 15) + "px")
+                .style("top", (event.pageY + 15) + "px");
+
+        })
+
+        .on("mouseout", function() {
+
+            tooltip.style("display", "none");
+
+        });
+
+    // Display selected account details
+
+    function showAccountDetails(account) {
+
+        const detailsPanel = document.getElementById("account-details");
+
+        const tableBody = document.getElementById("transaction-table-body");
+
+        document.getElementById("selected-account-id").textContent =
+            account.id;
+
+        document.getElementById("selected-account-status").textContent =
+            "SUSPICIOUS ACCOUNT";
+
+        document.getElementById("selected-fraud-count").textContent =
+            account.fraud_count;
+
+        // Find transactions connected to selected account
+
+        const connectedTransactions = networkData.edges.filter(edge => {
+
+            const sourceId =
+                typeof edge.source === "object"
+                    ? edge.source.id
+                    : edge.source;
+
+            const targetId =
+                typeof edge.target === "object"
+                    ? edge.target.id
+                    : edge.target;
+
+            return sourceId === account.id || targetId === account.id;
+
+        });
+
+        // Clear previous table rows
+
+        tableBody.innerHTML = "";
+
+        if (connectedTransactions.length === 0) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="4">
+                        No connected transactions found.
+                    </td>
+                </tr>
+            `;
+
+        } else {
+
+            connectedTransactions.forEach(transaction => {
+
+                const sourceId =
+                    typeof transaction.source === "object"
+                        ? transaction.source.id
+                        : transaction.source;
+
+                const targetId =
+                    typeof transaction.target === "object"
+                        ? transaction.target.id
+                        : transaction.target;
+
+                const row = document.createElement("tr");
+
+                row.className =
+                    transaction.fraud
+                        ? "fraud-row"
+                        : "normal-row";
+
+                const senderCell = document.createElement("td");
+                senderCell.textContent = sourceId;
+
+                const receiverCell = document.createElement("td");
+                receiverCell.textContent = targetId;
+
+                const amountCell = document.createElement("td");
+                amountCell.textContent =
+                    "₹" + Number(transaction.amount).toLocaleString("en-IN");
+
+                const statusCell = document.createElement("td");
+                statusCell.textContent =
+                    transaction.fraud ? "FRAUD" : "NORMAL";
+
+                row.appendChild(senderCell);
+                row.appendChild(receiverCell);
+                row.appendChild(amountCell);
+                row.appendChild(statusCell);
+
+                tableBody.appendChild(row);
+
+            });
+
+        }
+
+        // Show details panel
+
+        detailsPanel.style.display = "block";
+
+        // Scroll to account details
+
+        detailsPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    }
+
+    // Clear selected account
+
+    function clearAccountSelection() {
+
+        document.getElementById("account-details").style.display = "none";
+
+        document.getElementById("transaction-table-body").innerHTML = "";
+
+    }
+
+    // Update graph positions
+
+    simulation.on("tick", function() {
+
+        links
+
+            .attr("x1", d => d.source.x)
+
+            .attr("y1", d => d.source.y)
+
+            .attr("x2", d => d.target.x)
+
+            .attr("y2", d => d.target.y);
+
+        nodes
+
+            .attr("cx", d => d.x)
+
+            .attr("cy", d => d.y);
+
+    });
+
+</script>
+
+</body>
+</html>

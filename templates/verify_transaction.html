@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Report Verification</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .verification-status {
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 18px;
+        }
+
+        .verified {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .not-found {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .details {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .details th,
+        .details td {
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .details th {
+            background: #1e3a8a;
+            color: white;
+            width: 40%;
+        }
+
+        .details td {
+            color: #334155;
+            word-break: break-word;
+        }
+
+        .fraud {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .normal {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #1e3a8a;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .details th,
+            .details td {
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🔐 Fraud Report Verification</h1>
+        <p>AI Fraud Detection in Financial Networks</p>
+    </div>
+
+    {% if verification_status == "VERIFIED" %}
+        <div class="verification-status verified">
+            ✅ SHA-256 INTEGRITY VERIFIED
+            <p style="font-size: 13px; margin-top: 8px;">
+                Transaction data matches the original stored hash.
+            </p>
+        </div>
+
+    {% elif verification_status == "INTEGRITY FAILED" %}
+        <div class="verification-status failed">
+            ❌ INTEGRITY VERIFICATION FAILED
+            <p style="font-size: 13px; margin-top: 8px;">
+                Transaction data does not match the original stored hash.
+            </p>
+        </div>
+
+    {% else %}
+        <div class="verification-status not-found">
+            ⚠️ ORIGINAL HASH NOT FOUND
+            <p style="font-size: 13px; margin-top: 8px;">
+                This transaction does not have a stored original hash.
+            </p>
+        </div>
+    {% endif %}
+
+    <table class="details">
+        <tr>
+            <th>Prediction ID</th>
+            <td>{{ record.prediction_id }}</td>
+        </tr>
+
+        <tr>
+            <th>Date & Time</th>
+            <td>{{ record.date_time }}</td>
+        </tr>
+
+        <tr>
+            <th>Transaction Type</th>
+            <td>{{ record.transaction_type }}</td>
+        </tr>
+
+        <tr>
+            <th>Transaction Amount</th>
+            <td>₹{{ record.amount }}</td>
+        </tr>
+
+        <tr>
+            <th>Prediction Status</th>
+            <td class="{{ 'fraud' if record.status == 'FRAUD' else 'normal' }}">
+                {{ record.status }}
+            </td>
+        </tr>
+
+        <tr>
+            <th>Fraud Probability</th>
+            <td>{{ record.fraud_probability }}%</td>
+        </tr>
+
+        <tr>
+            <th>Risk Level</th>
+            <td>{{ record.risk_level }}</td>
+        </tr>
+
+        <tr>
+            <th>ML Risk Score</th>
+            <td>{{ record.risk_score }}/100</td>
+        </tr>
+
+        <tr>
+            <th>Rule-Based Score</th>
+            <td>{{ record.rule_based_score }}/100</td>
+        </tr>
+    </table>
+
+    <div style="text-align:center;">
+        <a href="/history/{{ record.prediction_id }}" class="back-btn">
+            ← View Transaction Details
+        </a>
+    </div>
+
+    <div class="footer">
+        <p>Verification is based on the transaction record stored in the application.</p>
+        <p>AI Fraud Detection in Financial Networks</p>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Fraud Detection Dashboard</title>
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #94a3b8;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .navigation a {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 12px 22px;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .navigation a:hover {
+            background: #0284c7;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            color: #38bdf8;
+            font-size: 28px;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            min-width: 0;
+        }
+
+        .chart-card h2 {
+            color: #38bdf8;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .trend-card {
+            grid-column: 1 / -1;
+        }
+
+        .trend-description {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        #timeStepChart {
+            width: 100%;
+            min-height: 420px;
+        }
+
+        .form-card {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .form-card h2 {
+            color: #38bdf8;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 14px 25px;
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            background: #0284c7;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            width: auto;
+            min-width: 110px;
+            margin-top: 0;
+            padding: 10px 18px;
+        }
+
+        #pageInfo {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .normal {
+            background: #14532d;
+            border: 1px solid #22c55e;
+        }
+
+        .fraud {
+            background: #7f1d1d;
+            border: 1px solid #ef4444;
+        }
+
+        .medium {
+            background: #78350f;
+            border: 1px solid #f59e0b;
+        }
+
+        .result h2 {
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .pagination {
+                gap: 10px;
+            }
+
+            #timeStepChart {
+                min-height: 350px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Dashboard Header -->
+
+    <div class="header">
+        <h1>🛡️ AI Fraud Detection Dashboard</h1>
+        <p>Intelligent Fraud Detection in Financial Networks</p>
+    </div>
+
+    <!-- Navigation Links -->
+
+    <div class="navigation">
+
+        <a href="/">
+            🏠 Dashboard
+        </a>
+
+        <a href="/evaluation">
+            📊 Model Evaluation
+        </a>
+
+        <a href="/network">
+            🌐 Financial Network
+        </a>
+
+        <!-- NEW: Prediction History -->
+
+        <a href="/history">
+            📜 Prediction History
+        </a>
+        
+        <a href="/analytics">
+            📈 Advanced Fraud Analytics
+        </a>
+        <a href="/alerts">🚨 Fraud Alerts</a>
+        <a href="/email-logs">📧 Email Alert Logs</a>
+        <a href="/email-settings">⚙️ Email Alert Settings</a>
+        <a href="/notifications" class="btn">
+    🔔 View Notifications
+    </a>
+
+<a href="/feature-importance" class="btn">
+    📊 Feature Importance
+</a>
+    
+<a href="/fraud_cases" class="btn">
+    🕵️ Fraud Case Management
+</a>
+
+    </div>
+
+    <!-- Dashboard Statistics -->
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>Total Transactions</h3>
+            <h2>{{ "{:,}".format(analytics.total_transactions) }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Fraud Transactions</h3>
+            <h2 style="color:#ef4444">
+                {{ "{:,}".format(analytics.total_fraud) }}
+            </h2>
+        </div>
+
+        <div class="card">
+            <h3>Normal Transactions</h3>
+            <h2 style="color:#22c55e">
+                {{ "{:,}".format(analytics.total_normal) }}
+            </h2>
+        </div>
+
+        <div class="card">
+            <h3>Fraud Percentage</h3>
+            <h2>{{ analytics.fraud_percentage }}%</h2>
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+
+    <div class="charts">
+
+        <div class="chart-card">
+            <h2>Fraud vs Normal Transactions</h2>
+            <div id="transactionChart"></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Transaction Types</h2>
+            <div id="typeChart"></div>
+        </div>
+
+        <!-- Fraud Detection Trends Over Time -->
+
+        <div class="chart-card trend-card">
+
+            <h2>📈 Fraud Detection Trends Over Time</h2>
+
+            <p class="trend-description">
+                This chart displays normal and fraudulent transaction
+                activity across all 743 time steps in the PaySim dataset.
+                Normal transactions use the left axis, while fraud
+                transactions use the right axis for better visibility.
+            </p>
+
+            <div id="timeStepChart"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Transactions Table -->
+
+    <div class="form-card" style="margin-bottom:30px;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; margin-bottom:20px;">
+
+            <h2 style="margin-bottom:0;">🧾 Recent Transactions</h2>
+
+            <div style="display:flex; gap:15px; flex-wrap:wrap;">
+
+                <div style="min-width:220px;">
+                    <label for="transactionSearch">
+                        Search Transactions
+                    </label>
+
+                    <input
+                        type="text"
+                        id="transactionSearch"
+                        placeholder="Search ID or Type..."
+                    >
+                </div>
+
+                <div style="min-width:180px;">
+                    <label for="transactionFilter">
+                        Filter Transactions
+                    </label>
+
+                    <select id="transactionFilter">
+                        <option value="ALL">ALL</option>
+                        <option value="FRAUD">FRAUD</option>
+                        <option value="NORMAL">NORMAL</option>
+                    </select>
+                </div>
+
+                <div style="min-width:150px;">
+                    <label for="rowsPerPageSelect">
+                        Rows Per Page
+                    </label>
+
+                    <select id="rowsPerPageSelect">
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div style="overflow-x:auto;">
+
+            <table style="width:100%; border-collapse:collapse; text-align:left;">
+
+                <thead>
+                    <tr style="background:#0f172a; color:#38bdf8;">
+
+                        <th style="padding:12px;">Transaction ID</th>
+                        <th style="padding:12px;">Type</th>
+                        <th style="padding:12px;">Amount</th>
+                        <th style="padding:12px;">Status</th>
+                        <th style="padding:12px;">Old Balance</th>
+                        <th style="padding:12px;">New Balance</th>
+
+                    </tr>
+                </thead>
+
+                <tbody id="recentTransactionsBody">
+
+                    {% for txn in recent_transactions %}
+
+                    <tr
+                        data-status="{{ txn.status }}"
+                        style="border-bottom:1px solid #334155;"
+                    >
+
+                        <td style="padding:12px;">
+                            {{ txn.id }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ txn.type }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            ₹{{ "{:,.2f}".format(txn.amount) }}
+                        </td>
+
+                        <td style="padding:12px;">
+
+                            {% if txn.status == "FRAUD" %}
+
+                            <span style="color:#ef4444; font-weight:bold;">
+                                🚨 FRAUD
+                            </span>
+
+                            {% else %}
+
+                            <span style="color:#22c55e; font-weight:bold;">
+                                ✔ NORMAL
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td style="padding:12px;">
+                            ₹{{ "{:,.2f}".format(txn.oldbalanceOrg) }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            ₹{{ "{:,.2f}".format(txn.newbalanceOrig) }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <p
+                id="noTransactionsMessage"
+                style="display:none; text-align:center; padding:20px; color:#94a3b8;"
+            >
+                No matching transactions found.
+            </p>
+
+        </div>
+
+        <!-- Pagination Controls -->
+
+        <div class="pagination">
+
+            <button
+                type="button"
+                id="previousPage"
+                onclick="changePage(-1)"
+            >
+                ← Previous
+            </button>
+
+            <span id="pageInfo">Page 1 of 1</span>
+
+            <button
+                type="button"
+                id="nextPage"
+                onclick="changePage(1)"
+            >
+                Next →
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Transaction Analysis Form -->
+
+    <div class="form-card">
+
+        <h2>Analyze Transaction</h2>
+
+        <form action="/predict" method="POST">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Transaction Step</label>
+                    <input type="number" name="step" min="1" required>
+                </div>
+
+                <div>
+                    <label>Transaction Type</label>
+                    <select name="type" required>
+                        <option value="CASH_OUT">CASH_OUT</option>
+                        <option value="TRANSFER">TRANSFER</option>
+                        <option value="PAYMENT">PAYMENT</option>
+                        <option value="CASH_IN">CASH_IN</option>
+                        <option value="DEBIT">DEBIT</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Transaction Amount</label>
+                    <input type="number" name="amount" min="0" step="any" required>
+                </div>
+
+                <div>
+                    <label>Sender's Old Balance</label>
+                    <input type="number" name="oldbalanceOrg" min="0" step="any" required>
+                </div>
+
+                <div>
+                    <label>Sender's New Balance</label>
+                    <input type="number" name="newbalanceOrig" min="0" step="any" required>
+                </div>
+
+                <div>
+                    <label>Receiver's Old Balance</label>
+                    <input type="number" name="oldbalanceDest" min="0" step="any" required>
+                </div>
+
+                <div>
+                    <label>Receiver's New Balance</label>
+                    <input type="number" name="newbalanceDest" min="0" step="any" required>
+                </div>
+
+            </div>
+
+            <button type="submit">Analyze Transaction</button>
+
+        </form>
+
+        <!-- Prediction Result -->
+
+        {% if result %}
+
+        <div class="result {{ status }}">
+
+            <h2>{{ result }}</h2>
+
+            <p style="font-size:18px; margin-bottom:20px;">
+                Fraud Probability: <strong>{{ probability }}%</strong>
+            </p>
+
+            <!-- Advanced Fraud Analysis Risk Score Meter -->
+
+            <div style="margin:20px auto; max-width:500px;">
+
+                <h3 style="color:#38bdf8; margin-bottom:12px;">
+                    Advanced Risk Score
+                </h3>
+
+                <div style="
+                    background:#0f172a;
+                    border-radius:20px;
+                    height:25px;
+                    overflow:hidden;
+                    border:1px solid #475569;
+                ">
+
+                    <div style="
+                        width:{{ risk_score }}%;
+                        height:100%;
+                        background:
+                        {% if risk_level == 'HIGH' %}
+                            #ef4444
+                        {% elif risk_level == 'MEDIUM' %}
+                            #f59e0b
+                        {% else %}
+                            #22c55e
+                        {% endif %};
+                        transition:width 0.5s;
+                    "></div>
+
+                </div>
+
+                <h2 style="margin-top:12px;">
+                    {{ risk_score }}/100
+                </h2>
+
+                <p style="color:#94a3b8; font-size:13px; margin-top:8px;">
+                    Score is derived from the model's fraud probability.
+                </p>
+
+            </div>
+
+            <hr style="margin: 20px 0; border-color: #475569;">
+
+            <h2>Transaction Risk Assessment</h2>
+
+            <p style="font-size: 20px; margin-bottom: 15px;">
+                Risk Level:
+                <strong>{{ risk_level }}</strong>
+            </p>
+
+            <h3 style="margin-bottom: 15px;">
+                Risk Indicators
+            </h3>
+
+            <ul style="list-style-position: inside; line-height: 2;">
+
+                {% for indicator in risk_indicators %}
+
+                <li>{{ indicator }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+            <!-- ADVANCED TRANSACTION RISK BREAKDOWN -->
+
+            <hr style="margin:25px 0; border-color:#475569;">
+
+            <h2 style="color:#38bdf8; margin-bottom:15px;">
+                Advanced Transaction Risk Breakdown
+            </h2>
+
+            <p style="color:#cbd5e1; margin-bottom:20px;">
+                Rule-based risk factor analysis.
+                This score is separate from the ML model's fraud probability.
+            </p>
+
+            <div style="
+                background:#0f172a;
+                padding:20px;
+                border-radius:12px;
+                border:1px solid #475569;
+                margin-bottom:20px;
+            ">
+
+                <h3 style="color:#f59e0b; margin-bottom:10px;">
+                    Rule-Based Risk Score
+                </h3>
+
+                <h2 style="font-size:32px; color:#38bdf8;">
+                    {{ rule_based_score }}/100
+                </h2>
+
+                <div style="
+                    height:18px;
+                    background:#1e293b;
+                    border-radius:20px;
+                    overflow:hidden;
+                    margin-top:15px;
+                ">
+
+                    <div style="
+                        width:{{ rule_based_score }}%;
+                        height:100%;
+                        background:#f59e0b;
+                    "></div>
+
+                </div>
+
+            </div>
+
+            <div style="
+                display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+                gap:15px;
+            ">
+
+                {% for factor in risk_breakdown %}
+
+                <div style="
+                    background:#1e293b;
+                    border:1px solid #334155;
+                    padding:18px;
+                    border-radius:10px;
+                ">
+
+                    <h3 style="color:#38bdf8; margin-bottom:10px;">
+                        {{ factor.factor }}
+                    </h3>
+
+                    <h2 style="
+                        color:
+                        {% if factor.score > 0 %}
+                            #f59e0b
+                        {% else %}
+                            #22c55e
+                        {% endif %};
+                        margin-bottom:10px;
+                    ">
+                        {{ factor.score }} points
+                    </h2>
+
+                    <p style="
+                        color:#cbd5e1;
+                        font-size:14px;
+                        line-height:1.6;
+                    ">
+                        {{ factor.description }}
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- Flask Data for JavaScript -->
+
+<div
+    id="chartData"
+    hidden
+    data-total-fraud="{{ analytics.total_fraud }}"
+    data-total-normal="{{ analytics.total_normal }}"
+    data-type-stats='{{ analytics.type_statistics | tojson | forceescape }}'
+    data-time-step-stats='{{ time_step_statistics | tojson | forceescape }}'>
+</div>
+
+<!-- JavaScript Charts, Search, Filter, and Pagination -->
+
+<script>
+
+    // Read dashboard data from HTML attributes
+
+    const chartDataElement = document.getElementById("chartData");
+
+    const totalFraud = Number(chartDataElement.dataset.totalFraud);
+
+    const totalNormal = Number(chartDataElement.dataset.totalNormal);
+
+    const typeStats = JSON.parse(chartDataElement.dataset.typeStats);
+
+    const timeStepStats = JSON.parse(
+        chartDataElement.dataset.timeStepStats || "[]"
+    );
+
+    const totalTransactions = totalFraud + totalNormal;
+
+
+    // Recent Transactions Search, Filter, and Pagination
+
+    const transactionFilter = document.getElementById("transactionFilter");
+
+    const transactionSearch = document.getElementById("transactionSearch");
+
+    const recentTransactionRows = Array.from(
+        document.querySelectorAll("#recentTransactionsBody tr")
+    );
+
+    const noTransactionsMessage = document.getElementById(
+        "noTransactionsMessage"
+    );
+
+    const previousPageButton = document.getElementById("previousPage");
+
+    const nextPageButton = document.getElementById("nextPage");
+
+    const pageInfo = document.getElementById("pageInfo");
+
+    const rowsPerPageSelect = document.getElementById("rowsPerPageSelect");
+
+
+    let rowsPerPage = Number(rowsPerPageSelect.value);
+
+    let currentPage = 1;
+
+    let filteredRows = [];
+
+
+    // Filter transactions based on search and status
+
+    function filterTransactions() {
+
+        const selectedFilter = transactionFilter.value;
+
+        const searchText = transactionSearch.value
+            .toLowerCase()
+            .trim();
+
+        filteredRows = recentTransactionRows.filter(function(row) {
+
+            const transactionStatus = row.dataset.status;
+
+            const transactionId = row.cells[0].textContent
+                .toLowerCase()
+                .trim();
+
+            const transactionType = row.cells[1].textContent
+                .toLowerCase()
+                .trim();
+
+            const matchesStatus =
+                selectedFilter === "ALL" ||
+                transactionStatus === selectedFilter;
+
+            const matchesSearch =
+                transactionId.includes(searchText) ||
+                transactionType.includes(searchText);
+
+            return matchesStatus && matchesSearch;
+
+        });
+
+        currentPage = 1;
+
+        displayTransactions();
+
+    }
+
+
+    // Display transactions for the current page
+
+    function displayTransactions() {
+
+        recentTransactionRows.forEach(function(row) {
+            row.style.display = "none";
+        });
+
+        const totalRows = filteredRows.length;
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(totalRows / rowsPerPage)
+        );
+
+        if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const startIndex = (currentPage - 1) * rowsPerPage;
+
+        const endIndex = startIndex + rowsPerPage;
+
+        const currentPageRows = filteredRows.slice(
+            startIndex,
+            endIndex
+        );
+
+        currentPageRows.forEach(function(row) {
+            row.style.display = "";
+        });
+
+        noTransactionsMessage.style.display =
+            totalRows === 0 ? "block" : "none";
+
+        pageInfo.textContent =
+            "Page " + currentPage + " of " + totalPages;
+
+        previousPageButton.disabled = currentPage === 1;
+
+        nextPageButton.disabled = currentPage === totalPages;
+
+    }
+
+
+    // Change page
+
+    function changePage(direction) {
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(filteredRows.length / rowsPerPage)
+        );
+
+        const newPage = currentPage + direction;
+
+        if (newPage >= 1 && newPage <= totalPages) {
+
+            currentPage = newPage;
+
+            displayTransactions();
+
+        }
+
+    }
+
+
+    transactionSearch.addEventListener(
+        "input",
+        filterTransactions
+    );
+
+    transactionFilter.addEventListener(
+        "change",
+        filterTransactions
+    );
+
+    rowsPerPageSelect.addEventListener("change", function() {
+
+        rowsPerPage = Number(rowsPerPageSelect.value);
+
+        currentPage = 1;
+
+        displayTransactions();
+
+    });
+
+
+    // Initialize transaction table
+
+    filterTransactions();
+
+
+    // FRAUD VS NORMAL TRANSACTIONS DONUT CHART
+
+    const fraudPercentage = totalTransactions > 0
+        ? (totalFraud / totalTransactions * 100).toFixed(2)
+        : 0;
+
+    const normalPercentage = totalTransactions > 0
+        ? (totalNormal / totalTransactions * 100).toFixed(2)
+        : 0;
+
+
+    Plotly.newPlot("transactionChart", [{
+
+        values: [totalNormal, totalFraud],
+
+        labels: ["Normal Transactions", "Fraud Transactions"],
+
+        customdata: [normalPercentage, fraudPercentage],
+
+        type: "pie",
+
+        hole: 0.55,
+
+        sort: false,
+
+        marker: {
+            colors: ["#22c55e", "#ef4444"],
+            line: {
+                color: "#1e293b",
+                width: 3
+            }
+        },
+
+        textinfo: "label+value+percent",
+
+        textposition: "outside",
+
+        textfont: {
+            color: "white",
+            size: 12
+        },
+
+        hovertemplate:
+            "<b>%{label}</b><br>" +
+            "Transactions: %{value:,}<br>" +
+            "Percentage: %{customdata}%<br>" +
+            "<extra></extra>"
+
+    }], {
+
+        paper_bgcolor: "#1e293b",
+
+        plot_bgcolor: "#1e293b",
+
+        font: {
+            color: "white"
+        },
+
+        margin: {
+            t: 35,
+            b: 35,
+            l: 30,
+            r: 30
+        },
+
+        showlegend: true,
+
+        legend: {
+            orientation: "h",
+            x: 0.5,
+            xanchor: "center",
+            y: -0.15
+        },
+
+        annotations: [{
+
+            text:
+                "<b>" +
+                totalTransactions.toLocaleString("en-IN") +
+                "</b><br>Total",
+
+            x: 0.5,
+
+            y: 0.5,
+
+            showarrow: false,
+
+            font: {
+                size: 18,
+                color: "#38bdf8"
+            }
+
+        }]
+
+    }, {
+
+        responsive: true,
+        displayModeBar: false
+
+    });
+
+
+    // TRANSACTION TYPES CHART
+
+    const transactionTypes = Object.keys(typeStats);
+
+    const transactionCounts = transactionTypes.map(function(type) {
+        return typeStats[type].transactions;
+    });
+
+
+    Plotly.newPlot("typeChart", [{
+
+        x: transactionTypes,
+
+        y: transactionCounts,
+
+        type: "bar",
+
+        marker: {
+            color: "#38bdf8"
+        },
+
+        hovertemplate:
+            "<b>%{x}</b><br>" +
+            "Transactions: %{y:,}<br>" +
+            "<extra></extra>"
+
+    }], {
+
+        paper_bgcolor: "#1e293b",
+
+        plot_bgcolor: "#1e293b",
+
+        font: {
+            color: "white"
+        },
+
+        margin: {
+            t: 20,
+            b: 50
+        },
+
+        xaxis: {
+            title: "Transaction Type"
+        },
+
+        yaxis: {
+            title: "Number of Transactions"
+        }
+
+    }, {
+
+        responsive: true,
+        displayModeBar: false
+
+    });
+
+
+    // FRAUD DETECTION TRENDS OVER TIME
+
+    if (timeStepStats.length > 0) {
+
+        const timeSteps = timeStepStats.map(function(item) {
+            return Number(item.step);
+        });
+
+        const normalCounts = timeStepStats.map(function(item) {
+            return Number(item.normal_transactions);
+        });
+
+        const fraudCounts = timeStepStats.map(function(item) {
+            return Number(item.fraud_transactions);
+        });
+
+
+        const normalTrace = {
+
+            x: timeSteps,
+
+            y: normalCounts,
+
+            type: "scatter",
+
+            mode: "lines",
+
+            name: "Normal Transactions",
+
+            line: {
+                color: "#22c55e",
+                width: 2
+            },
+
+            hovertemplate:
+                "<b>Time Step: %{x}</b><br>" +
+                "Normal Transactions: %{y:,}<br>" +
+                "<extra></extra>"
+
+        };
+
+
+        const fraudTrace = {
+
+            x: timeSteps,
+
+            y: fraudCounts,
+
+            type: "scatter",
+
+            mode: "lines",
+
+            name: "Fraud Transactions",
+
+            yaxis: "y2",
+
+            line: {
+                color: "#ef4444",
+                width: 3
+            },
+
+            hovertemplate:
+                "<b>Time Step: %{x}</b><br>" +
+                "Fraud Transactions: %{y:,}<br>" +
+                "<extra></extra>"
+
+        };
+
+
+        Plotly.newPlot(
+            "timeStepChart",
+            [normalTrace, fraudTrace],
+            {
+
+                paper_bgcolor: "#1e293b",
+
+                plot_bgcolor: "#1e293b",
+
+                font: {
+                    color: "white"
+                },
+
+                margin: {
+                    t: 30,
+                    b: 60,
+                    l: 70,
+                    r: 70
+                },
+
+                xaxis: {
+
+                    title: "Time Step",
+
+                    gridcolor: "#334155",
+
+                    color: "#cbd5e1"
+
+                },
+
+                yaxis: {
+
+                    title: "Normal Transactions",
+
+                    titlefont: {
+                        color: "#22c55e"
+                    },
+
+                    tickfont: {
+                        color: "#22c55e"
+                    },
+
+                    gridcolor: "#334155",
+
+                    rangemode: "tozero"
+
+                },
+
+                yaxis2: {
+
+                    title: "Fraud Transactions",
+
+                    titlefont: {
+                        color: "#ef4444"
+                    },
+
+                    tickfont: {
+                        color: "#ef4444"
+                    },
+
+                    overlaying: "y",
+
+                    side: "right",
+
+                    rangemode: "tozero"
+
+                },
+
+                legend: {
+
+                    orientation: "h",
+
+                    x: 0.5,
+
+                    xanchor: "center",
+
+                    y: -0.25
+
+                },
+
+                hovermode: "x unified"
+
+            },
+            {
+
+                responsive: true,
+
+                displayModeBar: false
+
+            }
+        );
+
+    } else {
+
+        document.getElementById("timeStepChart").innerHTML =
+            "<p style='color:#f59e0b; padding:20px;'>" +
+            "Time-step statistics are not available. " +
+            "Please check analytics_summary.json and app.py." +
+            "</p>";
+
+    }
+
+</script>
+
+</body>
+</html>
